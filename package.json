@@ -1,0 +1,30 @@
+
+{
+  "name": "employee-hr-management",
+  "version": "1.0.0",
+  "description": "Employee and HR Management using SAP CAP",
+  "private": true,
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "build": "cds build --production",
+    "deploy:sqlite": "cds deploy --to sqlite:db.sqlite"
+  },
+  "dependencies": {
+    "@sap/cds": "^9",
+    "@cap-js/sqlite": "^2"
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^9"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": "db.sqlite"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Employee360 | HR Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">E</div>
+
+            <div>
+                <strong>Employee<span>360</span></strong>
+                <small>PEOPLE MANAGEMENT</small>
+            </div>
+        </div>
+
+        <div class="nav-caption">WORKSPACE</div>
+
+        <nav class="navigation">
+
+            <button class="nav-item active"
+                    data-page="dashboard">
+                <span>▦</span> Overview
+            </button>
+
+            <button class="nav-item"
+                    data-page="employees">
+                <span>♙</span> Employees
+            </button>
+
+            <button class="nav-item"
+                    data-page="departments">
+                <span>▤</span> Departments
+            </button>
+
+            <div class="nav-caption nav-spaced">
+                PEOPLE OPERATIONS
+            </div>
+
+            <button class="nav-item"
+                    data-page="attendance">
+                <span>◷</span> Attendance
+            </button>
+
+            <button class="nav-item"
+                    data-page="leaves">
+                <span>▣</span> Leave Requests
+            </button>
+
+            <button class="nav-item"
+                    data-page="balances">
+                <span>◫</span> Leave Balances
+            </button>
+
+            <button class="nav-item"
+                    data-page="payroll">
+                <span>＄</span> Payroll
+            </button>
+
+            <div class="nav-caption nav-spaced">
+                ADMINISTRATION
+            </div>
+
+            <button class="nav-item"
+                    data-page="history">
+                <span>↻</span> Approval History
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <div class="help-icon">✦</div>
+                <strong>Need a hand?</strong>
+                <p>Manage your people operations from one place.</p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar avatar-purple">HR</div>
+
+                <div>
+                    <strong>HR Administrator</strong>
+                    <small>Workspace Admin</small>
+                </div>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <main class="main-area">
+
+        <header class="topbar">
+
+            <button class="mobile-menu" id="menuToggle">
+                ☰
+            </button>
+
+            <div class="crumb">
+                <span>Workspace</span>
+                <b>/</b>
+                <strong id="breadcrumbTitle">Overview</strong>
+            </div>
+
+            <div class="top-actions">
+                <span class="today-pill" id="todayDate"></span>
+                <div class="avatar avatar-purple">HR</div>
+            </div>
+
+        </header>
+
+        <section id="pageContainer"
+                 class="page-container">
+        </section>
+
+    </main>
+
+</div>
+
+<div id="modalContainer"></div>
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="app.js"></script>
+
+</body>
+</html>

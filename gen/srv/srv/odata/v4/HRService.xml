@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Capabilities.V1.xml">
+    <edmx:Include Alias="Capabilities" Namespace="Org.OData.Capabilities.V1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+    <edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="HRService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <EntitySet Name="Departments" EntityType="HRService.Departments">
+          <NavigationPropertyBinding Path="departmentHead" Target="Employees"/>
+          <NavigationPropertyBinding Path="employees" Target="Employees"/>
+        </EntitySet>
+        <EntitySet Name="Employees" EntityType="HRService.Employees">
+          <NavigationPropertyBinding Path="department" Target="Departments"/>
+          <NavigationPropertyBinding Path="manager" Target="Employees"/>
+        </EntitySet>
+        <EntitySet Name="LeaveRequests" EntityType="HRService.LeaveRequests">
+          <NavigationPropertyBinding Path="employee" Target="Employees"/>
+        </EntitySet>
+        <EntitySet Name="LeaveBalances" EntityType="HRService.LeaveBalances">
+          <NavigationPropertyBinding Path="employee" Target="Employees"/>
+        </EntitySet>
+        <EntitySet Name="Attendance" EntityType="HRService.Attendance">
+          <NavigationPropertyBinding Path="employee" Target="Employees"/>
+        </EntitySet>
+        <EntitySet Name="Payroll" EntityType="HRService.Payroll">
+          <NavigationPropertyBinding Path="employee" Target="Employees"/>
+        </EntitySet>
+        <EntitySet Name="ApprovalHistory" EntityType="HRService.ApprovalHistory"/>
+        <ActionImport Name="approveLeave" Action="HRService.approveLeave"/>
+        <ActionImport Name="rejectLeave" Action="HRService.rejectLeave"/>
+        <FunctionImport Name="getHRDashboard" Function="HRService.getHRDashboard"/>
+      </EntityContainer>
+      <EntityType Name="Departments">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="departmentCode" Type="Edm.String" MaxLength="20" Nullable="false"/>
+        <Property Name="departmentName" Type="Edm.String" MaxLength="100" Nullable="false"/>
+        <Property Name="description" Type="Edm.String" MaxLength="255"/>
+        <NavigationProperty Name="departmentHead" Type="HRService.Employees">
+          <ReferentialConstraint Property="departmentHead_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="departmentHead_ID" Type="Edm.Guid"/>
+        <NavigationProperty Name="employees" Type="Collection(HRService.Employees)" Partner="department"/>
+      </EntityType>
+      <EntityType Name="Employees">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="employeeCode" Type="Edm.String" MaxLength="20" Nullable="false"/>
+        <Property Name="firstName" Type="Edm.String" MaxLength="60" Nullable="false"/>
+        <Property Name="lastName" Type="Edm.String" MaxLength="60" Nullable="false"/>
+        <Property Name="email" Type="Edm.String" MaxLength="150" Nullable="false"/>
+        <Property Name="phone" Type="Edm.String" MaxLength="20"/>
+        <Property Name="gender" Type="Edm.String" MaxLength="20"/>
+        <Property Name="dateOfBirth" Type="Edm.Date"/>
+        <Property Name="joiningDate" Type="Edm.Date" Nullable="false"/>
+        <Property Name="designation" Type="Edm.String" MaxLength="100" Nullable="false"/>
+        <Property Name="employmentStatus" Type="Edm.String" MaxLength="20" DefaultValue="ACTIVE"/>
+        <Property Name="salary" Type="Edm.Decimal" Precision="12" Scale="2" DefaultValue="0"/>
+        <Property Name="address" Type="Edm.String" MaxLength="255"/>
+        <Property Name="city" Type="Edm.String" MaxLength="100"/>
+        <Property Name="state" Type="Edm.String" MaxLength="100"/>
+        <Property Name="postalCode" Type="Edm.String" MaxLength="10"/>
+        <NavigationProperty Name="department" Type="HRService.Departments" Partner="employees">
+          <ReferentialConstraint Property="department_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="department_ID" Type="Edm.Guid"/>
+        <NavigationProperty Name="manager" Type="HRService.Employees">
+          <ReferentialConstraint Property="manager_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="manager_ID" Type="Edm.Guid"/>
+      </EntityType>
+      <EntityType Name="LeaveRequests">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="leaveType" Type="Edm.String" MaxLength="40" Nullable="false"/>
+        <Property Name="fromDate" Type="Edm.Date" Nullable="false"/>
+        <Property Name="toDate" Type="Edm.Date" Nullable="false"/>
+        <Property Name="reason" Type="Edm.String" MaxLength="500" Nullable="false"/>
+        <Property Name="status" Type="Edm.String" MaxLength="20" DefaultValue="PENDING"/>
+        <Property Name="approvedBy" Type="Edm.String" MaxLength="100"/>
+        <Property Name="rejectionReason" Type="Edm.String" MaxLength="500"/>
+        <NavigationProperty Name="employee" Type="HRService.Employees" Nullable="false">
+          <ReferentialConstraint Property="employee_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="employee_ID" Type="Edm.Guid" Nullable="false"/>
+      </EntityType>
+      <EntityType Name="LeaveBalances">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="year" Type="Edm.Int32" Nullable="false"/>
+        <Property Name="annualAllocation" Type="Edm.Int32" DefaultValue="12"/>
+        <Property Name="usedDays" Type="Edm.Int32" DefaultValue="0"/>
+        <Property Name="remainingDays" Type="Edm.Int32" DefaultValue="12"/>
+        <NavigationProperty Name="employee" Type="HRService.Employees" Nullable="false">
+          <ReferentialConstraint Property="employee_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="employee_ID" Type="Edm.Guid" Nullable="false"/>
+      </EntityType>
+      <EntityType Name="Attendance">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="attendanceDate" Type="Edm.Date" Nullable="false"/>
+        <Property Name="checkIn" Type="Edm.TimeOfDay"/>
+        <Property Name="checkOut" Type="Edm.TimeOfDay"/>
+        <Property Name="workingHours" Type="Edm.Decimal" Precision="5" Scale="2" DefaultValue="0"/>
+        <Property Name="status" Type="Edm.String" MaxLength="20" DefaultValue="PRESENT"/>
+        <Property Name="remarks" Type="Edm.String" MaxLength="255"/>
+        <NavigationProperty Name="employee" Type="HRService.Employees" Nullable="false">
+          <ReferentialConstraint Property="employee_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="employee_ID" Type="Edm.Guid" Nullable="false"/>
+      </EntityType>
+      <EntityType Name="Payroll">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="salaryMonth" Type="Edm.String" MaxLength="7" Nullable="false"/>
+        <Property Name="basicSalary" Type="Edm.Decimal" Precision="12" Scale="2" DefaultValue="0"/>
+        <Property Name="allowances" Type="Edm.Decimal" Precision="12" Scale="2" DefaultValue="0"/>
+        <Property Name="deductions" Type="Edm.Decimal" Precision="12" Scale="2" DefaultValue="0"/>
+        <Property Name="netSalary" Type="Edm.Decimal" Precision="12" Scale="2" DefaultValue="0"/>
+        <Property Name="paymentStatus" Type="Edm.String" MaxLength="20" DefaultValue="PENDING"/>
+        <Property Name="paymentDate" Type="Edm.Date"/>
+        <NavigationProperty Name="employee" Type="HRService.Employees" Nullable="false">
+          <ReferentialConstraint Property="employee_ID" ReferencedProperty="ID"/>
+        </NavigationProperty>
+        <Property Name="employee_ID" Type="Edm.Guid" Nullable="false"/>
+      </EntityType>
+      <EntityType Name="ApprovalHistory">
+        <Key>
+          <PropertyRef Name="ID"/>
+        </Key>
+        <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+        <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+        <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+        <Property Name="entityName" Type="Edm.String" MaxLength="100" Nullable="false"/>
+        <Property Name="entityID" Type="Edm.String" MaxLength="36" Nullable="false"/>
+        <Property Name="action" Type="Edm.String" MaxLength="30" Nullable="false"/>
+        <Property Name="previousStatus" Type="Edm.String" MaxLength="30"/>
+        <Property Name="newStatus" Type="Edm.String" MaxLength="30"/>
+        <Property Name="comments" Type="Edm.String" MaxLength="500"/>
+        <Property Name="actionBy" Type="Edm.String" MaxLength="100"/>
+        <Property Name="actionAt" Type="Edm.DateTimeOffset" Precision="7"/>
+      </EntityType>
+      <ComplexType Name="DashboardResult">
+        <Property Name="totalEmployees" Type="Edm.Int32"/>
+        <Property Name="activeEmployees" Type="Edm.Int32"/>
+        <Property Name="totalDepartments" Type="Edm.Int32"/>
+        <Property Name="pendingLeaves" Type="Edm.Int32"/>
+        <Property Name="approvedLeaves" Type="Edm.Int32"/>
+        <Property Name="rejectedLeaves" Type="Edm.Int32"/>
+        <Property Name="todayAttendance" Type="Edm.Int32"/>
+        <Property Name="totalPayroll" Type="Edm.Decimal" Precision="15" Scale="2"/>
+      </ComplexType>
+      <Action Name="approveLeave" IsBound="false">
+        <Parameter Name="ID" Type="Edm.Guid"/>
+        <Parameter Name="actionBy" Type="Edm.String"/>
+      </Action>
+      <Action Name="rejectLeave" IsBound="false">
+        <Parameter Name="ID" Type="Edm.Guid"/>
+        <Parameter Name="rejectionReason" Type="Edm.String"/>
+        <Parameter Name="actionBy" Type="Edm.String"/>
+      </Action>
+      <Function Name="getHRDashboard" IsBound="false" IsComposable="false">
+        <ReturnType Type="HRService.DashboardResult"/>
+      </Function>
+      <Annotations Target="HRService.Departments/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="HRService.Departments/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.Departments/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.Departments/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.Departments/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.Employees/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="HRService.Employees/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.Employees/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.Employees/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.Employees/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveRequests/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveRequests/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveRequests/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveRequests/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveRequests/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveBalances/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveBalances/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveBalances/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveBalances/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.LeaveBalances/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.Attendance/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="HRService.Attendance/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.Attendance/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.Attendance/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.Attendance/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.Payroll/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="HRService.Payroll/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.Payroll/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.Payroll/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.Payroll/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.EntityContainer/ApprovalHistory">
+        <Annotation Term="Capabilities.DeleteRestrictions">
+          <Record Type="Capabilities.DeleteRestrictionsType">
+            <PropertyValue Property="Deletable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.InsertRestrictions">
+          <Record Type="Capabilities.InsertRestrictionsType">
+            <PropertyValue Property="Insertable" Bool="false"/>
+          </Record>
+        </Annotation>
+        <Annotation Term="Capabilities.UpdateRestrictions">
+          <Record Type="Capabilities.UpdateRestrictionsType">
+            <PropertyValue Property="Updatable" Bool="false"/>
+          </Record>
+        </Annotation>
+      </Annotations>
+      <Annotations Target="HRService.ApprovalHistory/ID">
+        <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+      </Annotations>
+      <Annotations Target="HRService.ApprovalHistory/createdAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.ApprovalHistory/createdBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Immutable" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>CreatedBy}"/>
+      </Annotations>
+      <Annotations Target="HRService.ApprovalHistory/modifiedAt">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedAt}"/>
+      </Annotations>
+      <Annotations Target="HRService.ApprovalHistory/modifiedBy">
+        <Annotation Term="UI.HiddenFilter" Bool="true"/>
+        <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+        <Annotation Term="Core.Computed" Bool="true"/>
+        <Annotation Term="Core.Description" String="{i18n>UserID.Description}"/>
+        <Annotation Term="Common.Label" String="{i18n>ChangedBy}"/>
+      </Annotations>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>
