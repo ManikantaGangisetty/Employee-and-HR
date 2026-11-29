@@ -195,7 +195,7 @@ function heading(title, subtitle, action = "") {
         <div class="page-heading">
             <div>
                 <div class="eyebrow">
-                    EMPLOYEE360 / HR WORKSPACE
+                    EMPLOYEE / HR WORKSPACE
                 </div>
                 <h1>${title}</h1>
                 <p>${subtitle}</p>
@@ -361,7 +361,7 @@ async function loadDashboard() {
 
     $("pageContainer").innerHTML =
         heading(
-            "Welcome to Employee360 👋",
+            "Welcome to Employee 👋",
             "Your complete HR management workspace."
         ) +
         `<div class="loading">Loading dashboard...</div>`;
@@ -372,7 +372,7 @@ async function loadDashboard() {
 
         $("pageContainer").innerHTML =
             heading(
-                "Welcome to Employee360 👋",
+                "Welcome to Employee 👋",
                 "Your complete HR management workspace."
             ) +
 
@@ -684,8 +684,8 @@ function renderField(field,record = {}) {
             <div class="form-group">
                 <label>${label}</label>
                 <input class="form-control"
-                       value="${esc(value || "Generated automatically")}"
-                       readonly>
+                        value="${esc(value || "Generated automatically")}"
+                        readonly>
             </div>
         `;
     }

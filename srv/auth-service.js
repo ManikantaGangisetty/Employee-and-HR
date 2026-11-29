@@ -1,205 +1,131 @@
-import cds from "@sap/cds";
-import bcrypt from "bcryptjs";
-import crypto from "node:crypto";
 
-export default class AuthService extends cds.ApplicationService {
+const cds = require("@sap/cds");
+const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 
-    async init() {
-        const { AuthUsers, AuthSessions } = cds.entities("employee360");
+const { SELECT, INSERT, DELETE } = cds.ql;
 
-        const normalizeRole = (role) => {
-            const value = String(role || "")
-                .trim()
-                .toUpperCase()
-                .replace(/[\s_-]+/g, "");
+const SESSION_DAYS = 7;
 
-            const roles = {
-                SUPERADMIN: "SUPERADMIN",
-                ADMIN: "ADMIN",
-                HR: "HR",
-                MANAGER: "MANAGER",
-                EMPLOYEE: "EMPLOYEE"
-            };
+function hashToken(token) {
+    return crypto.createHash("sha256").update(token).digest("hex");
+}
 
-            return roles[value] || null;
-        };
+function makeUserInfo(user) {
+    return {
+        ID: user.ID,
+        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName || "",
+        fullName: `${user.firstName} ${user.lastName || ""}`.trim(),
+        role: user.role
+    };
+}
 
-        const normalizeUsername = (username) =>
-            String(username || "").trim().toLowerCase();
+module.exports = cds.service.impl(async function () {
+    const { AuthUsers, AuthSessions } = cds.entities("employee360");
 
-        const hashToken = (token) =>
-            crypto.createHash("sha256").update(token).digest("hex");
+    // Create initial Super Admin if not already present.
+    const existing = await SELECT.one.from(AuthUsers).where({
+        username: "mani"
+    });
 
-        const getSessionUser = async (token) => {
-            if (!token) return null;
+    if (!existing) {
+        const passwordHash = await bcrypt.hash("Mani@537", 12);
 
-            const session = await SELECT.one.from(AuthSessions)
-                .where({ tokenHash: hashToken(token) });
-
-            if (!session) return null;
-
-            if (new Date(session.expiresAt) <= new Date()) {
-                await DELETE.from(AuthSessions).where({ ID: session.ID });
-                return null;
-            }
-
-            const user = await SELECT.one.from(AuthUsers)
-                .where({ ID: session.user_ID });
-
-            return user?.isActive ? user : null;
-        };
-
-        const formatUser = (user) => ({
-            ID: user.ID,
-            username: user.username,
-            firstName: user.firstName,
-            lastName: user.lastName || "",
-            fullName: `${user.firstName} ${user.lastName || ""}`.trim(),
-            role: user.role,
-            dashboard: user.role
+        await INSERT.into(AuthUsers).entries({
+            username: "mani",
+            passwordHash,
+            firstName: "Manikanta",
+            lastName: "Gangisetty",
+            role: "SUPERADMIN",
+            isActive: true
         });
 
-        // Create initial Super Admin only when database has no users.
-        const firstUser = await SELECT.one.from(AuthUsers);
+        console.log("Initial Employee360 Super Admin created.");
+    }
 
-        if (!firstUser) {
-            await INSERT.into(AuthUsers).entries({
-                username: "mani",
-                passwordHash: await bcrypt.hash("Mani@5378", 12),
-                firstName: "Mani",
-                lastName: "",
-                role: "SUPERADMIN",
-                isActive: true
-            });
+    this.on("login", async (req) => {
+        const username = String(req.data.username || "").trim().toLowerCase();
+        const password = String(req.data.password || "");
 
-            console.log("Initial Super Admin created: mani");
+        if (!username || !password) {
+            return req.reject(400, "Username and password are required.");
         }
 
-        // LOGIN
-        this.on("login", async (req) => {
-            const username = normalizeUsername(req.data.username);
-            const password = String(req.data.password || "");
-
-            const user = await SELECT.one.from(AuthUsers)
-                .where({ username });
-
-            if (!user || !user.isActive ||
-                !(await bcrypt.compare(password, user.passwordHash))) {
-                return JSON.stringify({
-                    success: false,
-                    message: "Invalid username or password."
-                });
-            }
-
-            const token = crypto.randomBytes(32).toString("hex");
-
-            await INSERT.into(AuthSessions).entries({
-                tokenHash: hashToken(token),
-                user_ID: user.ID,
-                expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000)
-                    .toISOString()
-            });
-
-            return JSON.stringify({
-                success: true,
-                token,
-                user: formatUser(user)
-            });
+        const user = await SELECT.one.from(AuthUsers).where({
+            username
         });
 
-        // CREATE USER - SUPER ADMIN ONLY
-        this.on("createUser", async (req) => {
-            const { token, username, password, firstName, lastName, role } =
-                req.data;
+        if (!user || !user.isActive) {
+            return req.reject(401, "Invalid username or password.");
+        }
 
-            const loggedUser = await getSessionUser(token);
+        const valid = await bcrypt.compare(password, user.passwordHash);
 
-            if (!loggedUser || loggedUser.role !== "SUPERADMIN") {
-                return JSON.stringify({
-                    success: false,
-                    message: "Only Super Admin can create users."
-                });
-            }
+        if (!valid) {
+            return req.reject(401, "Invalid username or password.");
+        }
 
-            const normalizedRole = normalizeRole(role);
-            const normalizedUsername = normalizeUsername(username);
+        const token = crypto.randomBytes(32).toString("hex");
+        const expiresAt = new Date(
+            Date.now() + SESSION_DAYS * 86400000
+        );
 
-            if (!normalizedRole || normalizedRole === "SUPERADMIN") {
-                return JSON.stringify({
-                    success: false,
-                    message: "Invalid role. You cannot create another Super Admin."
-                });
-            }
-
-            if (!normalizedUsername || !password || !firstName?.trim()) {
-                return JSON.stringify({
-                    success: false,
-                    message: "Username, password and first name are required."
-                });
-            }
-
-            if (password.length < 8) {
-                return JSON.stringify({
-                    success: false,
-                    message: "Password must contain at least 8 characters."
-                });
-            }
-
-            const duplicate = await SELECT.one.from(AuthUsers)
-                .where({ username: normalizedUsername });
-
-            if (duplicate) {
-                return JSON.stringify({
-                    success: false,
-                    message: "Username already exists."
-                });
-            }
-
-            await INSERT.into(AuthUsers).entries({
-                username: normalizedUsername,
-                passwordHash: await bcrypt.hash(password, 12),
-                firstName: firstName.trim(),
-                lastName: (lastName || "").trim(),
-                role: normalizedRole,
-                isActive: true
-            });
-
-            return JSON.stringify({
-                success: true,
-                message: `${normalizedRole} created successfully.`
-            });
+        await INSERT.into(AuthSessions).entries({
+            tokenHash: hashToken(token),
+            user_ID: user.ID,
+            expiresAt
         });
 
-        // GET CURRENT USER
-        this.on("currentUser", async (req) => {
-            const user = await getSessionUser(req.data.token);
+        return {
+            token,
+            user: makeUserInfo(user)
+        };
+    });
 
-            if (!user) {
-                return JSON.stringify({
-                    success: false,
-                    message: "Session expired. Please login again."
-                });
-            }
+    this.on("currentUser", async (req) => {
+        const token = String(req.data.token || "");
 
-            return JSON.stringify({
-                success: true,
-                user: formatUser(user)
-            });
+        if (!token) {
+            return req.reject(401, "Session token missing.");
+        }
+
+        const tokenHash = hashToken(token);
+
+        const session = await SELECT.one.from(AuthSessions).where({
+            tokenHash
         });
 
-        // LOGOUT
-        this.on("logout", async (req) => {
-            if (req.data.token) {
-                await DELETE.from(AuthSessions)
-                    .where({ tokenHash: hashToken(req.data.token) });
-            }
+        if (!session) {
+            return req.reject(401, "Invalid session.");
+        }
 
-            return JSON.stringify({
-                success: true,
-                message: "Logged out successfully."
-            });
+        if (new Date(session.expiresAt) <= new Date()) {
+            await DELETE.from(AuthSessions).where({ tokenHash });
+            return req.reject(401, "Session expired.");
+        }
+
+        const user = await SELECT.one.from(AuthUsers).where({
+            ID: session.user_ID
         });
 
-        return super.init();
-    }
-}
+        if (!user || !user.isActive) {
+            return req.reject(401, "User is inactive.");
+        }
+
+        return { user: makeUserInfo(user) };
+    });
+
+    this.on("logout", async (req) => {
+        const token = String(req.data.token || "");
+
+        if (token) {
+            await DELETE.from(AuthSessions).where({
+                tokenHash: hashToken(token)
+            });
+        }
+
+        return true;
+    });
+});

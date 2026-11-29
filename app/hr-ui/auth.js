@@ -1,4 +1,163 @@
+
+// ======================================
+// EMPLOYEE360 AUTHENTICATION ADDITION
+// ======================================
+
 const AUTH_API = "/odata/v4/auth";
+
+let authToken = sessionStorage.getItem("employee360_token");
+let currentUser = null;
+
+async function authRequest(action, data) {
+
+    const response = await fetch(`${AUTH_API}/${action}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        throw new Error(
+            result?.error?.message || "Authentication failed."
+        );
+    }
+
+    return result;
+}
+
+function showLogin() {
+
+    document.getElementById("loginScreen")
+        ?.classList.remove("hidden");
+
+    document.getElementById("appShell")
+        ?.classList.add("hidden");
+}
+
+function showApplication(user) {
+
+    currentUser = user;
+
+    document.getElementById("loginScreen")
+        ?.classList.add("hidden");
+
+    document.getElementById("appShell")
+        ?.classList.remove("hidden");
+
+    const name = user.fullName || user.username;
+
+    document.getElementById("profileName").textContent = name;
+
+    document.getElementById("profileRole").textContent = user.role;
+
+    const avatar = document.querySelector(".profile .avatar");
+
+    if (avatar) {
+        avatar.textContent = name
+            .split(" ")
+            .map(part => part[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
+    }
+
+    navigate("dashboard");
+}
+
+document.getElementById("loginForm")
+    ?.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const username = document
+            .getElementById("loginUsername").value.trim();
+
+        const password = document
+            .getElementById("loginPassword").value;
+
+        const errorElement = document.getElementById("loginError");
+        const button = document.getElementById("loginButton");
+
+        errorElement.textContent = "";
+        button.disabled = true;
+        button.textContent = "Signing in...";
+
+        try {
+
+            const result = await authRequest("login", {
+                username,
+                password
+            });
+
+            authToken = result.token;
+
+            sessionStorage.setItem(
+                "employee360_token",
+                authToken
+            );
+
+            showApplication(result.user);
+
+        } catch (error) {
+
+            errorElement.textContent = error.message;
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Sign In";
+        }
+    });
+
+async function restoreSession() {
+
+    if (!authToken) {
+        showLogin();
+        return;
+    }
+
+    try {
+
+        const result = await authRequest("currentUser", {
+            token: authToken
+        });
+
+        showApplication(result.user);
+
+    } catch (error) {
+
+        authToken = null;
+
+        sessionStorage.removeItem("employee360_token");
+
+        showLogin();
+    }
+}
+
+document.getElementById("logoutButton")
+    ?.addEventListener("click", async () => {
+
+        try {
+            if (authToken) {
+                await authRequest("logout", {
+                    token: authToken
+                });
+            }
+        } catch (error) {
+            console.error("Logout error:", error);
+        }
+
+        authToken = null;
+        currentUser = null;
+
+        sessionStorage.removeItem("employee360_token");
+
+        showLogin();
+    });
 
 export const Auth = {
     getToken() {

@@ -1,24 +1,34 @@
+@path: 'auth'
 service AuthService {
 
-    action login(
-        username : String,
-        password : String
-    ) returns String;
+    type UserInfo {
+        ID          : UUID;
+        username    : String(80);
+        firstName   : String(80);
+        lastName    : String(80);
+        fullName    : String(161);
+        role        : String(20);
+    }
 
-    action createUser(
-        token : String,
-        username : String,
-        password : String,
-        firstName : String,
-        lastName : String,
-        role : String
-    ) returns String;
+    type LoginResult {
+        token   : String(255);
+        user    : UserInfo;
+    }
+
+    type CurrentUserResult {
+        user : UserInfo;
+    }
+
+    action login(
+        username : String(80),
+        password : String(255)
+    ) returns LoginResult;
 
     action currentUser(
-        token : String
-    ) returns String;
+        token : String(255)
+    ) returns CurrentUserResult;
 
     action logout(
-        token : String
-    ) returns String;
+        token : String(255)
+    ) returns Boolean;
 }
