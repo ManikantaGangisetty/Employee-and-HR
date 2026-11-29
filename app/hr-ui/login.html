@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee360 | Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at top left, #26385f, transparent 45%),
+                linear-gradient(135deg, #0b1020, #111827);
+            color: #fff;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+            background: rgba(18, 25, 43, .95);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 22px;
+            padding: 36px;
+            box-shadow: 0 25px 80px rgba(0,0,0,.35);
+        }
+
+        .logo {
+            width: 58px;
+            height: 58px;
+            border-radius: 17px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg,#7746f4,#d94c75);
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin-bottom: 9px;
+        }
+
+        .subtitle {
+            color: #9ca8be;
+            margin-bottom: 28px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #d1d9e8;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 11px;
+            border: 1px solid #303c53;
+            background: #111827;
+            color: #fff;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #8b6cff;
+            box-shadow: 0 0 0 3px rgba(139,108,255,.15);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #a5b4cc;
+            cursor: pointer;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 11px;
+            color: white;
+            font-weight: 700;
+            background: linear-gradient(100deg,#7746f4,#b64de0);
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .login-btn:hover {
+            opacity: .92;
+        }
+
+        .login-btn:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 13px;
+            min-height: 20px;
+        }
+
+        .error {
+            color: #ff8181;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #6f7d95;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">E</div>
+
+        <h1>Welcome Back</h1>
+
+        <p class="subtitle">
+            Sign in to your Employee360 HR workspace
+        </p>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    placeholder="Enter username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="password-wrapper">
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        id="togglePassword"
+                    >
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginButton">
+                Sign In
+            </button>
+
+            <div class="message" id="message"></div>
+
+        </form>
+
+        <div class="footer">
+            Employee360 · HR Management System
+        </div>
+
+    </div>
+
+    <script type="module" src="/login.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+  <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+    <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+  </edmx:Reference>
+  <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+    <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+  </edmx:Reference>
+  <edmx:DataServices>
+    <Schema Namespace="AuthService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <Annotation Term="Core.Links">
+        <Collection>
+          <Record>
+            <PropertyValue Property="rel" String="author"/>
+            <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+          </Record>
+        </Collection>
+      </Annotation>
+      <EntityContainer Name="EntityContainer">
+        <ActionImport Name="login" Action="AuthService.login"/>
+        <ActionImport Name="createUser" Action="AuthService.createUser"/>
+        <ActionImport Name="currentUser" Action="AuthService.currentUser"/>
+        <ActionImport Name="logout" Action="AuthService.logout"/>
+      </EntityContainer>
+      <Action Name="login" IsBound="false">
+        <Parameter Name="username" Type="Edm.String"/>
+        <Parameter Name="password" Type="Edm.String"/>
+        <ReturnType Type="Edm.String"/>
+      </Action>
+      <Action Name="createUser" IsBound="false">
+        <Parameter Name="token" Type="Edm.String"/>
+        <Parameter Name="username" Type="Edm.String"/>
+        <Parameter Name="password" Type="Edm.String"/>
+        <Parameter Name="firstName" Type="Edm.String"/>
+        <Parameter Name="lastName" Type="Edm.String"/>
+        <Parameter Name="role" Type="Edm.String"/>
+        <ReturnType Type="Edm.String"/>
+      </Action>
+      <Action Name="currentUser" IsBound="false">
+        <Parameter Name="token" Type="Edm.String"/>
+        <ReturnType Type="Edm.String"/>
+      </Action>
+      <Action Name="logout" IsBound="false">
+        <Parameter Name="token" Type="Edm.String"/>
+        <ReturnType Type="Edm.String"/>
+      </Action>
+    </Schema>
+  </edmx:DataServices>
+</edmx:Edmx>

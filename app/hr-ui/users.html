@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create User | Employee360</title>
+    <style>
+        body {
+            background: #0f172a;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+
+        .card {
+            max-width: 600px;
+            margin: 30px auto;
+            background: #1e293b;
+            padding: 28px;
+            border-radius: 16px;
+        }
+
+        h2 { margin-bottom: 20px; }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 9px 0 16px;
+            border-radius: 8px;
+            border: 1px solid #39465c;
+            box-sizing: border-box;
+        }
+
+        input, select {
+            background: #111827;
+            color: white;
+        }
+
+        button {
+            background: #7746f4;
+            color: white;
+            border: 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #message { margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Create New User</h2>
+
+    <form id="userForm">
+
+        <label>First Name</label>
+        <input name="firstName" required>
+
+        <label>Last Name</label>
+        <input name="lastName">
+
+        <label>Username</label>
+        <input name="username" required>
+
+        <label>Password</label>
+        <input name="password" type="password" minlength="8" required>
+
+        <label>Role</label>
+        <select name="role" required>
+            <option value="">Select Role</option>
+            <option value="ADMIN">Admin</option>
+            <option value="HR">HR</option>
+            <option value="MANAGER">Manager</option>
+            <option value="EMPLOYEE">Employee</option>
+        </select>
+
+        <button type="submit">Create Account</button>
+
+        <p id="message"></p>
+    </form>
+
+    <button type="button" id="logoutButton">Logout</button>
+</div>
+
+<script type="module">
+    import { Auth } from "/auth.js";
+
+    const user = Auth.getUser();
+
+    if (!Auth.requireLogin()) {
+        // Redirect to login
+    } else if (user?.role !== "SUPERADMIN") {
+        document.body.innerHTML = "<h2>Access denied. Super Admin only.</h2>";
+    }
+
+    document.getElementById("userForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const form = new FormData(e.target);
+        const data = Object.fromEntries(form.entries());
+
+        try {
+            const result = await Auth.createUser(data);
+
+            if (result.success) {
+                document.getElementById("message").textContent = result.message;
+                e.target.reset();
+            } else {
+                document.getElementById("message").textContent = result.message;
+            }
+        } catch (error) {
+            document.getElementById("message").textContent = error.message;
+        }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+        Auth.logout();
+    });
+</script>
+
+</body>
+</html>

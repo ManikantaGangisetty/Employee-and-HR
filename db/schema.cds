@@ -89,3 +89,18 @@ entity ApprovalHistory : cuid, managed {
     actionBy       : String(100);
     actionAt       : Timestamp;
 }
+
+entity AuthUsers : cuid, managed {
+    username       : String(80) not null;
+    passwordHash   : String(255) not null;
+    firstName     : String(80) not null;
+    lastName      : String(80);
+    role          : String(20) not null;
+    isActive      : Boolean default true;
+}
+
+entity AuthSessions : cuid, managed {
+    tokenHash     : String(64) not null;
+    user         : Association to AuthUsers not null;
+    expiresAt    : Timestamp not null;
+}
