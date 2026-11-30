@@ -24,7 +24,7 @@ const modules = {
             "designation"
         ],
         fields: [
-            ["employeeCode","Employee Code","text",false],
+            // ["employeeCode","Employee Code","text",false],
             ["firstName","First Name","text",true],
             ["lastName","Last Name","text",true],
             ["email","Email","email",true],
@@ -50,10 +50,10 @@ const modules = {
         endpoint: "Departments",
         search: ["departmentCode","departmentName"],
         fields: [
-            ["departmentCode","Department Code","text"],
+            // ["departmentCode","Department Code","text"],
             ["departmentName","Department Name","text",true],
             ["description","Description","textarea"],
-            ["departmentHead_ID","Department Head","select",false,"employees"]
+            // ["departmentHead_ID","Department Head","select",false,"employees"]
         ]
     },
 
@@ -357,7 +357,7 @@ function displayValue(key, record) {
 
 async function loadDashboard() {
 
-    $("breadcrumbTitle").textContent = "Overview";
+    $("breadcrumbTitle").textContent = "Dashboard";
 
     $("pageContainer").innerHTML =
         heading(
